@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CPU Scheduler Simulator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f6f8;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 1.5rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        header i {
+            font-size: 2rem;
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin: 0;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            background: #fff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .input-section, .output-section, .algorithm-settings {
+            margin-bottom: 2.5rem;
+            padding: 1.5rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            background-color: #f9f9f9;
+        }
+
+        h2, h3 {
+            color: #3498db;
+            margin-top: 0;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #e7e7e7;
+            padding-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            color: #555;
+            margin-bottom: 0.4rem;
+        }
+
+        input[type="number"], select {
+            width: calc(100% - 1rem);
+            padding: 0.7rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #fff;
+            font-size: 1rem;
+        }
+
+        button {
+            background-color: #5cb85c;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: background-color 0.3s ease;
+            margin-right: 0.5rem;
+        }
+
+        button:hover {
+            background-color: #4cae4c;
+        }
+
+        button.primary {
+            background-color: #3498db;
+        }
+
+        button.primary:hover {
+            background-color: #2980b9;
+        }
+
+        .process-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .process-list li {
+            padding: 0.8rem;
+            background-color: #f0f0f0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-bottom: 0.6rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1rem;
+        }
+
+        .process-list li span {
+            font-weight: bold;
+            color: #e74c3c;
+            cursor: pointer;
+            margin-left: 1rem;
+        }
+
+        .process-list li span:hover {
+            color: #c0392b;
+        }
+
+        pre {
+            background-color: #eee;
+            padding: 1rem;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+            white-space: pre-wrap;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        footer {
+            text-align: center;
+            padding: 1rem;
+            background-color: #2c3e50;
+            color: white;
+            margin-top: 2rem;
+            box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .algorithm-options, .time-quantum {
+            margin-top: 1.5rem;
+        }
+
+        .time-quantum {
+            display: none;
+        }
+
+        .gantt-chart {
+            display: flex;
+            margin: 1rem 0;
+            overflow-x: auto;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            padding: 0.5rem;
+            background-color: #f9f9f9;
+        }
+
+        .gantt-box {
+            border: 1px solid #777;
+            padding: 0.6rem 1rem;
+            text-align: center;
+            min-width: 60px;
+            background-color: #e0f7fa;
+            color: #333;
+            margin-right: 0.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .gantt-box:last-child {
+            margin-right: 0;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.2rem;
+            margin-top: 1.5rem;
+        }
+
+        .stat-card {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card h4 {
+            margin-top: 0;
+            color: #555;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .stat-card div {
+            font-size: 0.95rem;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .algorithm-settings {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .algorithm-settings > div {
+            flex-grow: 1;
+        }
+
+        /* Histogram Styling */
+        #histogram {
+            margin-top: 2rem;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header>
+        <i class="fas fa-tachometer-alt"></i>
+        <h1>CPU Scheduler Simulator</h1>
+    </header>
+
+    <main>
+        <section class="input-section">
+            <h2>Add Process</h2>
+            <div class="form-group">
+                <label for="pid">Process ID:</label>
+                <input type="number" id="pid" placeholder="e.g. 1">
+            </div>
+            <div class="form-group">
+                <label for="burst">Burst Time:</label>
+                <input type="number" id="burst" placeholder="e.g. 5">
+            </div>
+            <div class="form-group">
+                <label for="arrival">Arrival Time:</label>
+                <input type="number" id="arrival" placeholder="e.g. 0" value="0">
+            </div>
+            <div class="form-group">
+                <label for="priority">Priority (for Priority Scheduling):</label>
+                <input type="number" id="priority" placeholder="e.g. 1 (higher is more priority)" value="1">
+            </div>
+            <button onclick="addProcess()">Add Process</button>
+
+            <h3>Processes Added:</h3>
+            <ul id="processList" class="process-list"></ul>
+        </section>
+
+        <section class="algorithm-settings">
+            <div>
+                <h2>Scheduling Algorithm</h2>
+                <div class="form-group">
+                    <label for="algorithm">Select Algorithm:</label>
+                    <select id="algorithm" onchange="toggleTimeQuantum()">
+                        <option value="fcfs">First Come First Serve (FCFS)</option>
+                        <option value="sjf_non_preemptive">Shortest Job First (SJF) - Non-Preemptive</option>
+                        <option value="sjf_preemptive">Shortest Remaining Time First (SRTF) - Preemptive SJF</option>
+                        <option value="priority_non_preemptive">Priority Scheduling - Non-Preemptive</option>
+                        <option value="priority_preemptive">Priority Scheduling - Preemptive</option>
+                        <option value="rr">Round Robin (RR)</option>
+                    </select>
+                </div>
+            </div>
+            <div id="timeQuantumGroup" class="form-group time-quantum">
+                <label for="timeQuantum">Time Quantum (for RR):</label>
+                <input type="number" id="timeQuantum" placeholder="e.g. 2" value="2">
+            </div>
+        </section>
+
+        <section class="output-section">
+            <h2>Scheduling Result</h2>
+            <button class="primary" onclick="schedule()">Run Scheduler</button>
+            <button onclick="clearAll()">Clear All</button>
+
+            <h3>Gantt Chart:</h3>
+            <div id="ganttChart" class="gantt-chart"></div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <h4>Process Statistics</h4>
+                    <div id="processStats"></div>
+                </div>
+                <div class="stat-card">
+                    <h4>System Statistics</h4>
+                    <div id="systemStats"></div>
+                </div>
+            </div>
+
+            <h3>Detailed Output:</h3>
+            <pre id="output"></pre>
+
+            <canvas id="histogram" width="400" height="250"></canvas>
+        </section>
+    </main>
+
+    <footer>
+        Created by CPU Scheduling Simulator | Operating Systems Project
+    </footer>
+
+    <script>
+        const processes = [];
+        const ctx = document.getElementById('histogram').getContext('2d');
+
+        // Initialize Chart.js
+        const chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Waiting Time',
+                    data: [],
+                    backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 1
+                }, {
+                    label: 'Turnaround Time',
+                    data: [],
+                    backgroundColor: 'rgba(153, 102, 255, 0.6)',
+                    borderColor: 'rgba(153, 102, 255, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Time (units)'
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Process ID'
+                        }
+                    }
+                }
+            }
+        });
+
+        function toggleTimeQuantum() {
+            const algorithm = document.getElementById('algorithm').value;
+            const timeQuantumGroup = document.getElementById('timeQuantumGroup');
+            if (algorithm === 'rr') {
+                timeQuantumGroup.style.display = 'block';
+            } else {
+                timeQuantumGroup.style.display = 'none';
+            }
+        }
+
+        function addProcess() {
+            const pid = document.getElementById('pid').value;
+            const burst = document.getElementById('burst').value;
+            const arrival = document.getElementById('arrival').value || 0;
+            const priority = document.getElementById('priority').value || 1;
+
+            if (!pid || !burst) {
+                alert("Please enter both PID and Burst Time.");
+                return;
+            }
+
+            processes.push({
+                pid: parseInt(pid),
+                burstTime: parseInt(burst),
+                arrivalTime: parseInt(arrival),
+                priority: parseInt(priority),
+                remainingTime: parseInt(burst)
+            });
+
+            const li = document.createElement('li');
+            li.innerHTML = `Process ${pid} - Burst: ${burst} - Arrival: ${arrival} - Priority: ${priority}
+                <span onclick="removeProcess(${pid})">×</span>`;
+            li.setAttribute('data-pid', pid);
+            document.getElementById('processList').appendChild(li);
+
+            document.getElementById('pid').value = "";
+            document.getElementById('burst').value = "";
+            document.getElementById('arrival').value = "0";
+            document.getElementById('priority').value = "1";
+        }
+
+        function removeProcess(pid) {
+            const index = processes.findIndex(p => p.pid === pid);
+            if (index !== -1) {
+                processes.splice(index, 1);
+            }
+
+            const li = document.querySelector(`li[data-pid="${pid}"]`);
+            if (li) {
+                li.remove();
+            }
+        }
+
+        function clearAll() {
+            processes.length = 0;
+            document.getElementById('processList').innerHTML = '';
+            document.getElementById('output').textContent = '';
+            document.getElementById('ganttChart').innerHTML = '';
+            document.getElementById('processStats').innerHTML = '';
+            document.getElementById('systemStats').innerHTML = '';
+
+            chart.data.labels = [];
+            chart.data.datasets[0].data = [];
+            chart.data.datasets[1].data = [];
+            chart.update();
+        }
+
+        function schedule() {
+            const algorithm = document.getElementById('algorithm').value;
+
+            if (processes.length === 0) {
+                alert("Please add at least one process.");
+                return;
+            }
+
+            switch (algorithm) {
+                case 'fcfs':
+                    runFCFS();
+                    break;
+                case 'sjf_non_preemptive':
+                    runSJFNonPreemptive();
+                    break;
+                case 'sjf_preemptive':
+                    runSRTFPreemptive();
+                    break;
+                case 'priority_non_preemptive':
+                    runPriorityNonPreemptive();
+                    break;
+                case 'priority_preemptive':
+                    runPriorityPreemptive();
+                    break;
+                case 'rr':
+                    const timeQuantum = parseInt(document.getElementById('timeQuantum').value);
+                    if (!timeQuantum || timeQuantum <= 0) {
+                        alert("Please enter a valid time quantum.");
+                        return;
+                    }
+                    runRoundRobin(timeQuantum);
+                    break;
+                default:
+                    alert("Please select a scheduling algorithm.");
+            }
+        }
+
+        function runFCFS() {
+            const sortedProcesses = [...processes].sort((a, b) => a.arrivalTime - b.arrivalTime);
+            let time = 0;
+            let totalWaiting = 0;
+            let totalTurnaround = 0;
+            let output = "";
+            let ganttChartHTML = "";
+            const processStats = [];
+
+            chart.data.labels = [];
+            chart.data.datasets[0].data = [];
+            chart.data.datasets[1].data = [];
+
+            sortedProcesses.forEach(p => {
+                if (time < p.arrivalTime) {
+                    ganttChartHTML += `<div class="gantt-box" style="background-color:#f8f9fa;">IDLE (${time}-${p.arrivalTime})</div>`;
+                    time = p.arrivalTime;
+                }
+                const startTime = time;
+                const waitingTime = startTime - p.arrivalTime;
+                time += p.burstTime;
+                const endTime = time;
+                const turnaroundTime = endTime - p.arrivalTime;
+
+                totalWaiting += waitingTime;
+                totalTurnaround += turnaroundTime;
+
+                output += `Process ${p.pid}:\n`;
+                output += `  Arrival: ${p.arrivalTime}, Start: ${startTime}, End: ${endTime}\n`;
+                output += `  Waiting Time: ${waitingTime}\n`;
+                output += `  Turnaround Time: ${turnaroundTime}\n\n`;
+
+                ganttChartHTML += `<div class="gantt-box" style="background-color:#${getColorForProcess(p.pid)};">P${p.pid} (${startTime}-${endTime})</div>`;
+
+                processStats.push({
+                    pid: p.pid,
+                    waitingTime,
+                    turnaroundTime,
+                    responseTime: waitingTime
+                });
+
+                chart.data.labels.push(`P${p.pid}`);
+                chart.data.datasets[0].data.push(waitingTime);
+                chart.data.datasets[1].data.push(turnaroundTime);
+            });
+
+            const avgWaitingTime = (totalWaiting / processes.length).toFixed(2);
+            const avgTurnaroundTime = (totalTurnaround / processes.length).toFixed(2);
+            const throughput = (processes.length / time).toFixed(2);
+
+            output += `\nSummary:\n`;
+            output += `  Total Time: ${time}\n`;
+            output += `  Average Waiting Time: ${avgWaitingTime}\n`;
+            output += `  Average Turnaround Time: ${avgTurnaroundTime}\n`;
+            output += `  Throughput: ${throughput} processes/unit time\n`;
+
+            let processStatsHTML = processStats.map(p => `
+                <div>
+                    <strong>P${p.pid}:</strong> WT: ${p.waitingTime}, TAT: ${p.turnaroundTime}, RT: ${p.responseTime}
+                </div>
+            `).join('');
+
+            let systemStatsHTML = `
+                <div><strong>Average Waiting Time:</strong> ${avgWaitingTime}</div>
+                <div><strong>Average Turnaround Time:</strong> ${avgTurnaroundTime}</div>
+                <div><strong>Throughput:</strong> ${throughput} processes/unit time</div>
+                <div><strong>Total Execution Time:</strong> ${time}</div>
+            `;
+
+            document.getElementById('output').textContent = output;
+            document.getElementById('ganttChart').innerHTML = ganttChartHTML;
+            document.getElementById('processStats').innerHTML = processStatsHTML;
+            document.getElementById('systemStats').innerHTML = systemStatsHTML;
+
+            chart.update();
+        }
+
+        function runSJFNonPreemptive() {
+            const sortedProcesses = [...processes].sort((a, b) => a.arrivalTime - b.arrivalTime);
+            let time = 0;
+            let totalWaiting = 0;
+            let totalTurnaround = 0;
+            let output = "";
+            let ganttChartHTML = "";
+            const processStats = [];
+            let completedProcesses = 0;
+
+            chart.data.labels = [];
+            chart.data.datasets[0].data = [];
+            chart.data.datasets[1].data = [];
+
+            while (completedProcesses < processes.length) {
+                let shortestJob = null;
+                let shortestBurst = Infinity;
+                for (let i = 0; i < sortedProcesses.length; i++) {
+                    if (sortedProcesses[i].arrivalTime <= time && sortedProcesses[i].burstTime < shortestBurst) {
+                        shortestJob = sortedProcesses[i];
+                        shortestBurst = sortedProcesses[i].burstTime;
+                    }
+                }
+
+                if (shortestJob === null) {
+                    ganttChartHTML += `<div class="gantt-box" style="background-color:#f8f9fa;">IDLE (${time}-${time + 1})</div>`;
+                    time++;
+                    continue;
+                }
+
+                const startTime = time;
+                const waitingTime = startTime - shortestJob.arrivalTime;
+                time += shortestJob.burstTime;
+                const endTime = time;
+                const turnaroundTime = endTime - shortestJob.arrivalTime;
+
+                totalWaiting += waitingTime;
+                totalTurnaround += turnaroundTime;
+
+                output += `Process ${shortestJob.pid}:\n`;
+                output += `  Arrival: ${shortestJob.arrivalTime}, Start: ${startTime}, End: ${endTime}\n`;
+                output += `  Waiting Time: ${waitingTime}\n`;
+                output += `  Turnaround Time: ${turnaroundTime}\n\n`;
+
+                ganttChartHTML += `<div class="gantt-box" style="background-color:#${getColorForProcess(shortestJob.pid)};">P${shortestJob.pid} (${startTime}-${endTime})</div>`;
+
+                processStats.push({
+                    pid: shortestJob.pid,
+                    waitingTime,
+                    turnaroundTime,
+                    responseTime: waitingTime
+                });
+
+                chart.data.labels.push(`P${shortestJob.pid}`);
+                chart.data.datasets[0].data.push(waitingTime);
+                chart.data.datasets[1].data.push(turnaroundTime);
+
+                sortedProcesses.splice(sortedProcesses.indexOf(shortestJob), 1);
+                completedProcesses++;
+            }
+
+            const avgWaitingTime = (totalWaiting / processes.length).toFixed(2);
+            const avgTurnaroundTime = (totalTurnaround / processes.length).toFixed(2);
+            const throughput = (processes.length / time).toFixed(2);
+
+            output += `\nSummary:\n`;
+            output += `  Total Time: ${time}\n`;
+            output += `  Average Waiting Time: ${avgWaitingTime}\n`;
+            output += `  Average Turnaround Time: ${avgTurnaroundTime}\n`;
+            output += `  Throughput: ${throughput} processes/unit time\n`;
+
+            let processStatsHTML = processStats.map(p => `
+                <div>
+                    <strong>P${p.pid}:</strong> WT: ${p.waitingTime}, TAT: ${p.turnaroundTime}, RT: ${p.responseTime}
+                </div>
+            `).join('');
+
+            let systemStatsHTML = `
+                <div><strong>Average Waiting Time:</strong> ${avgWaitingTime}</div>
+                <div><strong>Average Turnaround Time:</strong> ${avgTurnaroundTime}</div>
+                <div><strong>Throughput:</strong> ${throughput} processes/unit time</div>
+                <div><strong>Total Execution Time:</strong> ${time}</div>
+            `;
+
+            document.getElementById('output').textContent = output;
+            document.getElementById('ganttChart').innerHTML = ganttChartHTML;
+            document.getElementById('processStats').innerHTML = processStatsHTML;
+            document.getElementById('systemStats').innerHTML = systemStatsHTML;
+
+            chart.update();
+        }
+
+        function runSRTFPreemptive() {
+            let time = 0;
+            let totalWaiting = 0;
+            let totalTurnaround = 0;
+            let output = "";
+            let ganttChartHTML = "";
+            const processStats = [];
+            let completedProcesses = 0;
+            const remainingProcesses = [...processes];
+            let previousProcess = null;
+
+            chart.data.labels = [];
+            chart.data.datasets[0].data = [];
+            chart.data.datasets[1].data = [];
+
+            const processMap = new Map();
+            processes.forEach(p => processMap.set(p.pid, {
+                arrivalTime: p.arrivalTime,
+                burstTime: p.burstTime,
+                remainingTime: p.burstTime,
+                waitingTime: 0,
+                startTime: -1
+            }));
+
+            while (completedProcesses < processes.length) {
+                let shortestJob = null;
+                let shortestBurst = Infinity;
+
+                for (let i = 0; i < remainingProcesses.length; i++) {
+                    if (remainingProcesses[i].arrivalTime <= time && remainingProcesses[i].remainingTime < shortestBurst) {
+                        shortestJob = remainingProcesses[i];
+                        shortestBurst = remainingProcesses[i].remainingTime;
+                    }
+                }
+
+                if (shortestJob === null) {
+                    ganttChartHTML += `<div class="gantt-box" style="background-color:#f8f9fa;">IDLE (${time}-${time + 1})</div>`;
+                    time++;
+                    continue;
+                }
+
+                if (processMap.get(shortestJob.pid).startTime === -1) {
+                    processMap.get(shortestJob.pid).startTime = time;
+                }
+
+                if (previousProcess !== shortestJob) {
+                    if (previousProcess !== null) {
+                         ganttChartHTML += `<div class="gantt-box" style="background-color:#${getColorForProcess(previousProcess.pid)};">P${previousProcess.pid} (${time})</div>`;}
+                    previousProcess = shortestJob;
+                }
+
+                shortestJob.remainingTime--;
+                time++;
+
+                for (let i = 0; i < remainingProcesses.length; i++) {
+                    if (remainingProcesses[i].pid !== shortestJob.pid && remainingProcesses[i].arrivalTime <= time) {
+                        processMap.get(remainingProcesses[i].pid).waitingTime++;
+                    }
+                }
+
+                if (shortestJob.remainingTime === 0) {
+                    completedProcesses++;
+                    const endTime = time;
+                    const turnaroundTime = endTime - shortestJob.arrivalTime;
+                    totalTurnaround += turnaroundTime;
+                     ganttChartHTML += `<div class="gantt-box" style="background-color:#${getColorForProcess(shortestJob.pid)};">P${shortestJob.pid} (${time})</div>`;
+
+
+                    processStats.push({
+                        pid: shortestJob.pid,
+                        waitingTime: processMap.get(shortestJob.pid).waitingTime,
+                        turnaroundTime: turnaroundTime,
+                        responseTime: processMap.get(shortestJob.pid).startTime - shortestJob.arrivalTime
+                    });
+                    remainingProcesses.splice(remainingProcesses.indexOf(shortestJob), 1);
+                }
+            }
+            const avgWaitingTime = (totalWaiting / processes.length).toFixed(2);
+            const avgTurnaroundTime = (totalTurnaround / processes.length).toFixed(2);
+            const throughput = (processes.length / time).toFixed(2);
+
+            output += `\nSummary:\n`;
+            output += `  Total Time: ${time}\n`;
+            output += `  Average Waiting Time: ${avgWaitingTime}\n`;
+            output += `  Average Turnaround Time: ${avgTurnaroundTime}\n`;
+            output += `  Throughput: ${throughput} processes/unit time\n`;
+
+            let processStatsHTML = processStats.map(p => `
+                <div>
+                    <strong>P${p.pid}:</strong> WT: ${p.waitingTime}, TAT: ${p.turnaroundTime}, RT: ${p.responseTime}
+                </div>
+            `).join('');
+
+            let systemStatsHTML = `
+                <div><strong>Average Waiting Time:</strong> ${avgWaitingTime}</div>
+                <div><strong>Average Turnaround Time:</strong> ${avgTurnaroundTime}</div>
+                <div><strong>Throughput:</strong> ${throughput} processes/unit time</div>
+                <div><strong>Total Execution Time:</strong> ${time}</div>
+            `;
+
+            document.getElementById('output').textContent = output;
+            document.getElementById('ganttChart').innerHTML = ganttChartHTML;
+            document.getElementById('processStats').innerHTML = processStatsHTML;
+            document.getElementById('systemStats').innerHTML = systemStatsHTML;
+
+            chart.data.labels = processStats.map(p=> `P${p.pid}`);
+            chart.data.datasets[0].data = processStats.map(p=> p.waitingTime);
+            chart.data.datasets[1].data = processStats.map(p=> p.turnaroundTime);
+            chart.update();
+        }
+
+        function runPriorityNonPreemptive() {
+            const sortedProcesses = [...processes].sort((a, b) => {
+                if (a.priority === b.priority) {
+                    return a.arrivalTime - b.arrivalTime;
+                }
+                return a.priority - b.priority;
+            });
+
+            let time = 0;
+            let totalWaiting = 0;
+            let totalTurnaround = 0;
+            let output = "";
+            let ganttChartHTML = "";
+            const processStats = [];
+
+            chart.data.labels = [];
+            chart.data.datasets[0].data = [];
+            chart.data.datasets[1].data = [];
+
+            sortedProcesses.forEach(p => {
+                if (time < p.arrivalTime) {
+                    ganttChartHTML += `<div class="gantt-box" style="background-color:#f8f9fa;">IDLE (${time}-${p.arrivalTime})</div>`;
+                    time = p.arrivalTime;
+                }
+                const startTime = time;
+                const waitingTime = startTime - p.arrivalTime;
+                time += p.burstTime;
+                const endTime = time;
+                const turnaroundTime = endTime - p.arrivalTime;
+
+                totalWaiting += waitingTime;
+                totalTurnaround += turnaroundTime;
+
+                output += `Process ${p.pid}:\n`;
+                output += `  Arrival: ${p.arrivalTime}, Start: ${startTime}, End: ${endTime}\n`;
+                output += `  Waiting Time: ${waitingTime}\n`;
+                output += `  Turnaround Time: ${turnaroundTime}\n\n`;
+
+                ganttChartHTML += `<div class="gantt-box" style="background-color:#${getColorForProcess(p.pid)};">P${p.pid} (${startTime}-${endTime})</div>`;
+
+                processStats.push({
+                    pid: p.pid,
+                    waitingTime,
+                    turnaroundTime,
+                    responseTime: waitingTime
+                });
+
+                chart.data.labels.push(`P${p.pid}`);
+                chart.data.datasets[0].data.push(waitingTime);
+                chart.data.datasets[1].data.push(turnaroundTime);
+            });
+
+            const avgWaitingTime = (totalWaiting / processes.length).toFixed(2);
+            const avgTurnaroundTime = (totalTurnaround / processes.length).toFixed(2);
+            const throughput = (processes.length / time).toFixed(2);
+
+            output += `\nSummary:\n`;
+            output += `  Total Time: ${time}\n`;
+            output += `  Average Waiting Time: ${avgWaitingTime}\n`;
+            output += `  Average Turnaround Time: ${avgTurnaroundTime}\n`;
+            output += `  Throughput: ${throughput} processes/unit time\n`;
+
+            let processStatsHTML = processStats.map(p => `
+                <div>
+                    <strong>P${p.pid}:</strong> WT: ${p.waitingTime}, TAT: ${p.turnaroundTime}, RT: ${p.responseTime}
+                </div>
+            `).join('');
+
+            let systemStatsHTML = `
+                <div><strong>Average Waiting Time:</strong> ${avgWaitingTime}</div>
+                <div><strong>Average Turnaround Time:</strong> ${avgTurnaroundTime}</div>
+                <div><strong>Throughput:</strong> ${throughput} processes/unit time</div>
+                <div><strong>Total Execution Time:</strong> ${time}</div>
+            `;
+
+            document.getElementById('output').textContent = output;
+            document.getElementById('ganttChart').innerHTML = ganttChartHTML;
+            document.getElementById('processStats').innerHTML = processStatsHTML;
+            document.getElementById('systemStats').innerHTML = systemStatsHTML;
+
+            chart.update();
+        }
+
+        function runPriorityPreemptive() {
+            let time = 0;
+            let totalWaiting = 0;
+            let totalTurnaround = 0;
+            let output = "";
+            let ganttChartHTML = "";
+            const processStats = [];
+            let completedProcesses = 0;
+            const remainingProcesses = [...processes];
+            let previousProcess = null;
+
+            chart.data.labels = [];
+            chart.data.datasets[0].data = [];
+            chart.data.datasets[1].data = [];
+
+            const processMap = new Map();
+            processes.forEach(p => processMap.set(p.pid, {
+                arrivalTime: p.arrivalTime,
+                burstTime: p.burstTime,
+                remainingTime: p.burstTime,
+                waitingTime: 0,
+                startTime: -1
+            }));
+
+            while (completedProcesses < processes.length) {
+                let highestPriorityJob = null;
+                let highestPriority = Infinity;
+
+                for (let i = 0; i < remainingProcesses.length; i++) {
+                    if (remainingProcesses[i].arrivalTime <= time && remainingProcesses[i].priority < highestPriority) {
+                        highestPriorityJob = remainingProcesses[i];
+                        highestPriority = remainingProcesses[i].priority;
+                    }
+                }
+
+                if (highestPriorityJob === null) {
+                    ganttChartHTML += `<div class="gantt-box" style="background-color:#f8f9fa;">IDLE (${time}-${time + 1})</div>`;
+                    time++;
+                    continue;
+                }
+
+                if (processMap.get(highestPriorityJob.pid).startTime === -1) {
+                    processMap.get(highestPriorityJob.pid).startTime = time;
+                }
+
+                if (previousProcess !== highestPriorityJob) {
+                    if (previousProcess !== null) {
+                         ganttChartHTML += `<div class="gantt-box" style="background-color:#${getColorForProcess(previousProcess.pid)};">P${previousProcess.pid} (${time})</div>`;
+                    }
+                    previousProcess = highestPriorityJob;
+                }
+
+                highestPriorityJob.remainingTime--;
+                time++;
+
+                for (let i = 0; i < remainingProcesses.length; i++) {
+                    if (remainingProcesses[i].pid !== highestPriorityJob.pid && remainingProcesses[i].arrivalTime <= time) {
+                        processMap.get(remainingProcesses[i].pid).waitingTime++;
+                    }
+                }
+
+                if (highestPriorityJob.remainingTime === 0) {
+                    completedProcesses++;
+                    const endTime = time;
+                    const turnaroundTime = endTime - highestPriorityJob.arrivalTime;
+                    totalTurnaround += turnaroundTime;
+                    ganttChartHTML += `<div class="gantt-box" style="background-color:#${getColorForProcess(highestPriorityJob.pid)};">P${highestPriorityJob.pid} (${time})</div>`;
+
+                    processStats.push({
+                        pid: highestPriorityJob.pid,
+                        waitingTime: processMap.get(highestPriorityJob.pid).waitingTime,
+                        turnaroundTime: turnaroundTime,
+                        responseTime: processMap.get(highestPriorityJob.pid).startTime - highestPriorityJob.arrivalTime
+                    });
+                    remainingProcesses.splice(remainingProcesses.indexOf(highestPriorityJob), 1);
+                }
+            }
+
+            const avgWaitingTime = (totalWaiting / processes.length).toFixed(2);
+            const avgTurnaroundTime = (totalTurnaround / processes.length).toFixed(2);
+            const throughput = (processes.length / time).toFixed(2);
+
+            output += `\nSummary:\n`;
+            output += `  Total Time: ${time}\n`;
+            output += `  Average Waiting Time: ${avgWaitingTime}\n`;
+            output += `  Average Turnaround Time: ${avgTurnaroundTime}\n`;
+            output += `  Throughput: ${throughput} processes/unit time\n`;
+
+            let processStatsHTML = processStats.map(p => `
+                <div>
+                    <strong>P${p.pid}:</strong> WT: ${p.waitingTime}, TAT: ${p.turnaroundTime}, RT: ${p.responseTime}
+                </div>
+            `).join('');
+
+            let systemStatsHTML = `
+                <div><strong>Average Waiting Time:</strong> ${avgWaitingTime}</div>
+                <div><strong>Average Turnaround Time:</strong> ${avgTurnaroundTime}</div>
+                <div><strong>Throughput:</strong> ${throughput} processes/unit time</div>
+                <div><strong>Total Execution Time:</strong> ${time}</div>
+            `;
+
+            document.getElementById('output').textContent = output;
+            document.getElementById('ganttChart').innerHTML = ganttChartHTML;
+            document.getElementById('processStats').innerHTML = processStatsHTML;
+            document.getElementById('systemStats').innerHTML = systemStatsHTML;
+
+            chart.data.labels = processStats.map(p=> `P${p.pid}`);
+            chart.data.datasets[0].data = processStats.map(p=> p.waitingTime);
+            chart.data.datasets[1].data = processStats.map(p=> p.turnaroundTime);
+            chart.update();
+        }
+
+        function runRoundRobin(timeQuantum) {
+            const readyQueue = [...processes].sort((a, b) => a.arrivalTime - b.arrivalTime);
+            let time = 0;
+            let totalWaiting = 0;
+            let totalTurnaround = 0;
+            let output = "";
+            let ganttChartHTML = "";
+            const processStats = [];
+            let completedProcesses = 0;
+
+            chart.data.labels = [];
+            chart.data.datasets[0].data = [];
+            chart.data.datasets[1].data = [];
+
+            const processMap = new Map();
+            processes.forEach(p => processMap.set(p.pid, {
+                arrivalTime: p.arrivalTime,
+                burstTime: p.burstTime,
+                remainingTime: p.burstTime,
+                waitingTime: 0,
+                startTime: -1
+            }));
+            while (completedProcesses < processes.length) {
+                if (readyQueue.length === 0) {
+                    ganttChartHTML += `<div class="gantt-box" style="background-color:#f8f9fa;">IDLE (${time}-${time + 1})</div>`;
+                    time++;
+                    continue;
+                }
+                const currentProcess = readyQueue.shift();
+
+                if (processMap.get(currentProcess.pid).startTime === -1) {
+                    processMap.get(currentProcess.pid).startTime = time;
+                }
+                const startTime = time;
+                const executedTime = Math.min(timeQuantum, currentProcess.remainingTime);
+                time += executedTime;
+                const endTime = time;
+                currentProcess.remainingTime -= executedTime;
+                ganttChartHTML += `<div class="gantt-box" style="background-color:#${getColorForProcess(currentProcess.pid)};">P${currentProcess.pid} (${startTime}-${endTime})</div>`;
+                if (currentProcess.remainingTime > 0) {
+                    for (let i = 0; i < readyQueue.length; i++) {
+                        processMap.get(readyQueue[i].pid).waitingTime += executedTime;
+                    }
+                    readyQueue.push(currentProcess);
+                } else {
+                    completedProcesses++;
+                    const turnaroundTime = endTime - currentProcess.arrivalTime;
+                    totalTurnaround += turnaroundTime;
+                    totalWaiting += processMap.get(currentProcess.pid).waitingTime;
+                    processStats.push({
+                        pid: currentProcess.pid,
+                        waitingTime: processMap.get(currentProcess.pid).waitingTime,
+                        turnaroundTime: turnaroundTime,
+                        responseTime: processMap.get(currentProcess.pid).startTime - currentProcess.arrivalTime
+                    });
+                }
+                const newArrivals = processes.filter(p => p.arrivalTime <= time && !readyQueue.includes(p) && p.pid !== currentProcess.pid && processMap.get(p.pid).remainingTime >0);
+                newArrivals.forEach(process => {
+                    if (!readyQueue.some(p => p.pid === process.pid)) {
+                         readyQueue.push(process);
+                    }
+                   
+                });
+            }
+
+            const avgWaitingTime = (totalWaiting / processes.length).toFixed(2);
+            const avgTurnaroundTime = (totalTurnaround / processes.length).toFixed(2);
+            const throughput = (processes.length / time).toFixed(2);
+
+            output += `\nSummary:\n`;
+            output += `  Total Time: ${time}\n`;
+            output += `  Average Waiting Time: ${avgWaitingTime}\n`;
+            output += `  Average Turnaround Time: ${avgTurnaroundTime}\n`;
+            output += `  Throughput: ${throughput} processes/unit time\n`;
+
+            let processStatsHTML = processStats.map(p => `
+                <div>
+                    <strong>P${p.pid}:</strong> WT: ${p.waitingTime}, TAT: ${p.turnaroundTime}, RT: ${p.responseTime}
+                </div>
+            `).join('');
+
+            let systemStatsHTML = `
+                <div><strong>Average Waiting Time:</strong> ${avgWaitingTime}</div>
+                <div><strong>Average Turnaround Time:</strong> ${avgTurnaroundTime}</div>
+                <div><strong>Throughput:</strong> ${throughput} processes/unit time</div>
+                <div><strong>Total Execution Time:</strong> ${time}</div>
+            `;
+
+            document.getElementById('output').textContent = output;
+            document.getElementById('ganttChart').innerHTML = ganttChartHTML;
+            document.getElementById('processStats').innerHTML = processStatsHTML;
+            document.getElementById('systemStats').innerHTML = systemStatsHTML;
+            chart.data.labels = processStats.map(p=> `P${p.pid}`);
+            chart.data.datasets[0].data = processStats.map(p=> p.waitingTime);
+            chart.data.datasets[1].data = processStats.map(p=> p.turnaroundTime);
+            chart.update();
+        }
+
+        function getColorForProcess(pid) {
+            const colors = [
+                'FFADAD', 'FFD6A5', 'FDFFB6', 'CAFFBF', '9BF6FF',
+                'A0C4FF', 'BDB2FF', 'FFC6FF', 'FFFFFC', 'E8FCC2',
+                'B1CC74', '679436', '4B543B', 'F1BF98', 'E88D67'
+            ];
+            return `#${colors[pid % colors.length]}`;
+        }
+    </script>
+</body>
+</html>
